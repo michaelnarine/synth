@@ -3,3 +3,9 @@ build/
 *.user
 .cache/
 compile_commands.json
+
+# Planning and session notes stay local
+PLAN.md
+.claude/
+CLAUDE.md
+CLAUDE.local.md

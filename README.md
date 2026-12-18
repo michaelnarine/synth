@@ -3,7 +3,8 @@
 A desktop music workstation: synth, physically modeled piano, drum pads and sampler, timeline,
 mixer, vocal pitch correction, USB MIDI and drawable curves.
 
-**Status:** early development. See [PLAN.md](PLAN.md).
+**Status:** early development. The app currently sets up audio and MIDI devices and plays a test
+tone from an on-screen or MIDI keyboard.
 
 ## Build (macOS)
 

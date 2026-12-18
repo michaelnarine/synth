@@ -12,5 +12,11 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 add_subdirectory(third_party/JUCE EXCLUDE_FROM_ALL)
 add_subdirectory(third_party/tracktion_engine/modules EXCLUDE_FROM_ALL)
 
+add_subdirectory(dsp)
 add_subdirectory(engine)
 add_subdirectory(app)
+
+include(CTest)
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()

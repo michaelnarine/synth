@@ -1,5 +1,5 @@
 # JUCE and Tracktion modules are compiled once, here, and shared by the app and tests.
-add_library(synth_engine STATIC ModuleAnchor.cpp)
+add_library(synth_engine STATIC AudioHost.cpp)
 
 target_link_libraries(synth_engine
     PRIVATE
@@ -9,6 +9,7 @@ target_link_libraries(synth_engine
         tracktion::tracktion_engine
         tracktion::tracktion_graph
     PUBLIC
+        synth_dsp
         juce::juce_recommended_config_flags
         juce::juce_recommended_lto_flags)
 

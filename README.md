@@ -14,6 +14,7 @@ git clone https://github.com/michaelnarine/synth.git && cd synth
 git submodule update --init --depth 1   # not --recursive
 cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build
+ctest --test-dir build --output-on-failure
 open build/app/synth_app_artefacts/Release/synth.app
 ```
 

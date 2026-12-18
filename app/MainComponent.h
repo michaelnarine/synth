@@ -1,17 +1,43 @@
 #pragma once
 
-#include <juce_gui_basics/juce_gui_basics.h>
+#include <engine/AudioHost.h>
+
+#include <juce_audio_utils/juce_audio_utils.h>
 
 namespace synth
 {
 class MainComponent : public juce::Component
 {
 public:
-    MainComponent() { setSize (760, 560); }
+    MainComponent()
+    {
+        addAndMakeVisible (deviceSelector);
+        addAndMakeVisible (toneButton);
+        toneButton.onClick = [this] { host.setTestToneEnabled (toneButton.getToggleState()); };
+
+        setSize (760, 560);
+    }
 
     void paint (juce::Graphics& g) override
     {
         g.fillAll (getLookAndFeel().findColour (juce::ResizableWindow::backgroundColourId));
     }
+
+    void resized() override
+    {
+        auto area = getLocalBounds().reduced (12);
+        toneButton.setBounds (area.removeFromTop (32));
+        deviceSelector.setBounds (area);
+    }
+
+private:
+    AudioHost host { AudioHost::Devices::open };
+    juce::ToggleButton toneButton { "Test tone" };
+    juce::AudioDeviceSelectorComponent deviceSelector { host.getDeviceManager(),
+                                                        0, 0,      // inputs
+                                                        2, 2,      // outputs
+                                                        false,     // MIDI inputs
+                                                        false,     // MIDI output
+                                                        true, false };
 };
 } // namespace synth

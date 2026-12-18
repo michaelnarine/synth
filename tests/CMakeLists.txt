@@ -6,11 +6,11 @@ FetchContent_Declare(Catch2
 FetchContent_MakeAvailable(Catch2)
 include(${Catch2_SOURCE_DIR}/extras/Catch.cmake)
 
-add_executable(dsp_tests TestToneTests.cpp NoteTests.cpp AllocationCounter.cpp SynthTests.cpp PianoTests.cpp)
+add_executable(dsp_tests AllocationCounter.cpp SynthTests.cpp PianoTests.cpp)
 target_link_libraries(dsp_tests PRIVATE synth_dsp Catch2::Catch2WithMain)
 catch_discover_tests(dsp_tests)
 
-add_executable(engine_tests EngineMain.cpp AudioHostTests.cpp)
+add_executable(engine_tests EngineMain.cpp SessionTests.cpp)
 target_link_libraries(engine_tests PRIVATE synth_engine Catch2::Catch2)
 catch_discover_tests(engine_tests)
 

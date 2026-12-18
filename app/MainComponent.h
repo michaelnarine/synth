@@ -1,47 +1,57 @@
 #pragma once
 
-#include <engine/AudioHost.h>
-
-#include <juce_audio_utils/juce_audio_utils.h>
+#include "InstrumentPanel.h"
+#include "SettingsComponent.h"
 
 namespace synth
 {
-class MainComponent : public juce::Component
+class MainComponent : public juce::Component,
+                      private juce::Timer
 {
 public:
-    MainComponent()
-    {
-        addAndMakeVisible (deviceSelector);
-        addAndMakeVisible (keyboard);
-        addAndMakeVisible (toneButton);
-        toneButton.onClick = [this] { host.setTestToneEnabled (toneButton.getToggleState()); };
+    explicit MainComponent (Session&);
+    ~MainComponent() override;
 
-        setSize (760, 560);
-    }
-
-    void paint (juce::Graphics& g) override
-    {
-        g.fillAll (getLookAndFeel().findColour (juce::ResizableWindow::backgroundColourId));
-    }
-
-    void resized() override
-    {
-        auto area = getLocalBounds().reduced (12);
-        toneButton.setBounds (area.removeFromTop (32));
-        keyboard.setBounds (area.removeFromBottom (100));
-        deviceSelector.setBounds (area);
-    }
+    void paint (juce::Graphics&) override;
+    void resized() override;
+    bool keyPressed (const juce::KeyPress&) override;
+    bool keyStateChanged (bool isKeyDown) override;
+    void parentHierarchyChanged() override;
 
 private:
-    AudioHost host { AudioHost::Devices::open };
-    juce::ToggleButton toneButton { "Test tone" };
-    juce::AudioDeviceSelectorComponent deviceSelector { host.getDeviceManager(),
-                                                        0, 0,      // inputs
-                                                        2, 2,      // outputs
-                                                        true,      // MIDI inputs
-                                                        true,      // MIDI output
-                                                        true, false };
-    juce::MidiKeyboardComponent keyboard { host.getKeyboardState(),
-                                           juce::MidiKeyboardComponent::horizontalKeyboard };
+    struct Meter : public juce::Component
+    {
+        void paint (juce::Graphics&) override;
+        void push (float db);
+        float level = -60.0f;
+    };
+
+    void timerCallback() override;
+    void showInstrument();
+    void fillPresets (const juce::String& selected);
+    void askForPresetName();
+    void showSettings();
+    void setSustain (bool);
+
+    Session& session;
+
+    juce::ComboBox instrumentMenu, presetMenu;
+    juce::TextButton saveButton { "Save preset" }, settingsButton { "Audio & MIDI" };
+    juce::Label cpuLabel;
+    Meter meter;
+
+    juce::Viewport viewport;
+    InstrumentPanel panel;
+
+    juce::Slider pitchWheel { juce::Slider::LinearVertical, juce::Slider::NoTextBox },
+                 modWheel { juce::Slider::LinearVertical, juce::Slider::NoTextBox };
+    juce::Label pitchLabel { {}, "Bend" }, modLabel { {}, "Mod" };
+    juce::ToggleButton sustainButton { "Sustain (space)" };
+    juce::MidiKeyboardComponent keyboard;
+
+    juce::Component::SafePointer<juce::DialogWindow> settings;
+    std::unique_ptr<juce::AlertWindow> prompt;
+    int octave = 5;
+    bool spaceDown = false;
 };
 } // namespace synth

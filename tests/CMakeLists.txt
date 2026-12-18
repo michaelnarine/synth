@@ -6,7 +6,7 @@ FetchContent_Declare(Catch2
 FetchContent_MakeAvailable(Catch2)
 include(${Catch2_SOURCE_DIR}/extras/Catch.cmake)
 
-add_executable(dsp_tests TestToneTests.cpp NoteTests.cpp)
+add_executable(dsp_tests TestToneTests.cpp NoteTests.cpp AllocationCounter.cpp SynthTests.cpp)
 target_link_libraries(dsp_tests PRIVATE synth_dsp Catch2::Catch2WithMain)
 catch_discover_tests(dsp_tests)
 

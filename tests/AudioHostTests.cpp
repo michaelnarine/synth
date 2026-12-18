@@ -73,3 +73,47 @@ TEST_CASE ("Tracktion renders audio through a track plugin")
 
     CHECK (stats.peak > 0.1f);
 }
+
+TEST_CASE ("keyboard notes play and stop")
+{
+    synth::AudioHost host (synth::AudioHost::Devices::none);
+    host.prepare (48000.0);
+
+    host.getKeyboardState().noteOn (1, 60, 0.8f);
+    CHECK (renderPeak (host) > 0.1f);
+
+    host.getKeyboardState().noteOff (1, 60, 0.0f);
+    CHECK (renderPeak (host) == 0.0f);
+}
+
+TEST_CASE ("notes arrive through a virtual MIDI port")
+{
+    auto port = juce::MidiOutput::createNewDevice ("synth test port");
+
+    if (port == nullptr)
+        SKIP ("virtual MIDI ports are unavailable here");
+
+    synth::AudioHost host (synth::AudioHost::Devices::none);
+    host.prepare (48000.0);
+    juce::String inputId;
+
+    for (int attempt = 0; attempt < 100 && inputId.isEmpty(); ++attempt)
+    {
+        for (const auto& info : juce::MidiInput::getAvailableDevices())
+            if (info.name == "synth test port")
+                inputId = info.identifier;
+
+        juce::MessageManager::getInstance()->runDispatchLoopUntil (20);
+    }
+
+    REQUIRE (inputId.isNotEmpty());
+    host.getDeviceManager().setMidiInputDeviceEnabled (inputId, true);
+    port->sendMessageNow (juce::MidiMessage::noteOn (1, 69, 0.8f));
+
+    for (int attempt = 0; attempt < 100 && ! host.getKeyboardState().isNoteOn (1, 69); ++attempt)
+        juce::Thread::sleep (20);
+
+    CHECK (host.getKeyboardState().isNoteOn (1, 69));
+    CHECK (renderPeak (host) > 0.1f);
+    host.getDeviceManager().setMidiInputDeviceEnabled (inputId, false);
+}

@@ -12,6 +12,7 @@ public:
     MainComponent()
     {
         addAndMakeVisible (deviceSelector);
+        addAndMakeVisible (keyboard);
         addAndMakeVisible (toneButton);
         toneButton.onClick = [this] { host.setTestToneEnabled (toneButton.getToggleState()); };
 
@@ -27,6 +28,7 @@ public:
     {
         auto area = getLocalBounds().reduced (12);
         toneButton.setBounds (area.removeFromTop (32));
+        keyboard.setBounds (area.removeFromBottom (100));
         deviceSelector.setBounds (area);
     }
 
@@ -36,8 +38,10 @@ private:
     juce::AudioDeviceSelectorComponent deviceSelector { host.getDeviceManager(),
                                                         0, 0,      // inputs
                                                         2, 2,      // outputs
-                                                        false,     // MIDI inputs
-                                                        false,     // MIDI output
+                                                        true,      // MIDI inputs
+                                                        true,      // MIDI output
                                                         true, false };
+    juce::MidiKeyboardComponent keyboard { host.getKeyboardState(),
+                                           juce::MidiKeyboardComponent::horizontalKeyboard };
 };
 } // namespace synth

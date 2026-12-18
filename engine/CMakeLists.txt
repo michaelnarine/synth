@@ -1,5 +1,5 @@
 # JUCE and Tracktion modules are compiled once, here, and shared by the app and tests.
-add_library(synth_engine STATIC AudioHost.cpp)
+add_library(synth_engine STATIC AudioHost.cpp ../plugins/PianoPlugin.cpp ../plugins/SynthPlugin.cpp)
 
 target_link_libraries(synth_engine
     PRIVATE

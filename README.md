@@ -5,6 +5,18 @@ mixer, vocal pitch correction, USB MIDI and drawable curves.
 
 **Status:** early development. See [PLAN.md](PLAN.md).
 
+## Build (macOS)
+
+Needs Xcode, CMake 3.24+ and Ninja.
+
+```sh
+git clone https://github.com/michaelnarine/synth.git && cd synth
+git submodule update --init --depth 1   # not --recursive
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+open build/app/synth_app_artefacts/Release/synth.app
+```
+
 ## License
 
 [AGPL-3.0](LICENSE). Built on [JUCE](https://github.com/juce-framework/JUCE) and

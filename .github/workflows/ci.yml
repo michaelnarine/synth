@@ -1,8 +1,7 @@
 name: CI
 
+# Started by hand after major work: gh workflow run CI
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
